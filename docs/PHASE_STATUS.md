@@ -1,6 +1,6 @@
 # Phase Status — Wizhy Expense
 
-**Overall Progress:** Phase 7 out of 10 completed
+**Overall Progress:** Phase 8 out of 10 completed
 
 | Phase | Title | Status | Completion Date | Notes |
 |---|---|---|---|---|
@@ -12,7 +12,8 @@
 | Phase 5 | Statistics and Financial Insights | **Completed** | 2026-11-28 | Weekly/Monthly Canvas charts, Income vs Expense, Category breakdown, avg daily spend, rule-based insights, 18 unit tests passed |
 | Phase 6 | Advanced Features | **Completed** | 2026-11-28 | Idempotent Recurring Transactions, CSV/PDF Export, JSON Backup/Restore, Salted PBKDF2 PIN + Biometric App Lock, 22 unit tests passed |
 | Phase 7 | Onboarding, Settings and Full Integration | **Completed** | 2026-11-28 | Skippable Onboarding, Accounts/Categories/Currency/AppLock/Privacy Settings, Delete All Data, full nav integration |
-| Phase 8 | Comprehensive Quality Assurance | Pending | — | Waiting for `PROCEED` |
+| Phase 8 | Comprehensive Quality Assurance | **Completed** | 2026-11-28 | Debug & Release (R8) builds, 27/27 unit tests, Lint, Manifest/Security/Log audit passed |
+| Phase 9 | Google Play Production Preparation | Pending | — | Waiting for `PROCEED` |
 | Phase 3 | Transaction Experience and Dashboard | Pending | — | — |
 | Phase 4 | Budget Management | Pending | — | — |
 | Phase 5 | Statistics and Financial Insights | Pending | — | — |

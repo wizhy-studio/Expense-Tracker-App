@@ -1,5 +1,18 @@
 # QA Reports — Wizhy Expense
 
+## Phase 8 (Comprehensive Quality Assurance)
+- **Date:** 2026-11-28
+- **Commands Executed:**
+  - `.\gradlew.bat assembleDebug assembleRelease testDebugUnitTest lintDebug --no-daemon`
+  - Security & Manifest audit across `app/src/main/java` and `AndroidManifest.xml`
+- **Results:**
+  - `assembleDebug`: **PASSED** (0 errors, 0 Kotlin warnings).
+  - `assembleRelease` (R8 minification + resource shrinking + `lintVitalRelease`): **PASSED**.
+  - `testDebugUnitTest`: **PASSED** — **27/27 unit tests passed** (`Phase1FoundationTest`: 3, `Phase2FinancialCoreTest`: 8, `Phase3DashboardAndQueryTest`: 2, `Phase4BudgetTest`: 3, `Phase5StatisticsTest`: 2, `Phase6AdvancedFeaturesTest`: 4, `Phase8ComprehensiveQaTest`: 5).
+  - `lintDebug`: **PASSED** (0 errors).
+  - **Security & Privacy Audit:** Verified 0 debug log statements (`Log.*`/`println`), `android:allowBackup="false"`, no `INTERNET` permission, no `READ_SMS`, and no storage permissions.
+  - **Not Executed:** On-device/emulator UI instrumented tests (`connectedAndroidTest`) because no physical device or emulator is attached in this environment.
+
 ## Phase 7 (Onboarding, Settings & Full Integration)
 - **Date:** 2026-11-28
 - **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`

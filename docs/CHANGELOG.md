@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.0] - 2026-11-28 (Phase 8: Comprehensive Quality Assurance)
+### Added & Verified
+- Added `Phase8ComprehensiveQaTest` (5 edge-case tests: edit/delete balance recalculation, tag search, exact 50%/100% budget thresholds, month-end/end-date recurring progression, and large-amount bounds).
+- Completed Manifest, Permission, and Log security audit (0 `Log.*` / `println` leaks, `allowBackup="false"`, only `USE_BIOMETRIC` permission).
+- Verified `assembleDebug`, `assembleRelease` (with R8 minification & resource shrinking), `testDebugUnitTest` (27/27 passed), `lintDebug`, and `lintVitalRelease`.
+
 ## [0.7.0] - 2026-11-28 (Phase 7: Onboarding, Settings & Full Integration)
 ### Added
 - Implemented 4-step skippable `OnboardingScreen` (Welcome & privacy summary, Currency selection, Optional Account + Opening Balance, Optional PIN/Biometric App Lock).

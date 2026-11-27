@@ -3,7 +3,7 @@
 **Publisher:** Wizhy Studio  
 **Platform:** Native Android (Kotlin, Jetpack Compose, Material 3)  
 **Application ID (Provisional):** `com.wizhy.expensetracker`  
-**Status:** Phase 7 out of 10 completed (Onboarding, Settings and Full Integration)
+**Status:** Phase 8 out of 10 completed (Comprehensive Quality Assurance)
 
 Wizhy Expense is an offline-first, privacy-focused personal finance Android application for tracking daily expenses, income, transfers, accounts, budgets, and spending insights.
 
