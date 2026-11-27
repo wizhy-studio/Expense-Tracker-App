@@ -21,3 +21,6 @@ Welcome to the documentation for **Wizhy Expense** (internal provisional name) b
 | [QA_REPORTS.md](QA_REPORTS.md) | Executed QA evidence and test results per phase |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Tracked bugs, technical debt, and open risks |
 | [PLAY_STORE_RELEASE_CHECKLIST.md](PLAY_STORE_RELEASE_CHECKLIST.md) | Google Play Store readiness and submission checklist |
+| [PLAY_STORE_LISTING.md](PLAY_STORE_LISTING.md) | Store copy, Data Safety, Ads, and Content Rating declarations |
+| [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | Public-facing Privacy Policy for Google Play |
+| [FINAL_RELEASE_VALIDATION.md](FINAL_RELEASE_VALIDATION.md) | Final AAB, signing, and internal/closed testing validation report |

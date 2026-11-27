@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0-validated] - 2026-11-28 (Phase 10: Final Release Validation)
+### Validated
+- Verified `app-release.aab` (`4,813,391` bytes, R8-minified, resource-shrunk, `targetSdk = 36`, `versionCode = 1`, `versionName = "1.0.0"`).
+- Verified consistency across `AndroidManifest.xml`, `PRIVACY_DATA_MAP.md`, `PRIVACY_POLICY.md`, and `PLAY_STORE_LISTING.md`.
+- Created `docs/FINAL_RELEASE_VALIDATION.md` with internal/closed testing steps and final pre-submission checklist.
+
 ## [1.0.0] - 2026-11-28 (Phase 9: Google Play Production Preparation)
 ### Added & Updated
 - Set `versionName = "1.0.0"` (`versionCode = 1`, `targetSdk = 36`) and configured optional `keystore.properties` release signing in `app/build.gradle.kts`.
