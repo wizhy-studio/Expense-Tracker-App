@@ -4,9 +4,16 @@ import android.app.Application
 import android.content.Context
 import com.wizhy.expensetracker.data.local.db.AppDatabase
 import com.wizhy.expensetracker.data.preferences.UserPreferencesRepository
+import com.wizhy.expensetracker.data.repository.AccountRepository
+import com.wizhy.expensetracker.data.repository.CategoryRepository
+import com.wizhy.expensetracker.data.repository.TransactionRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class AppErrorHandler {
     private val _errorMessage = MutableStateFlow<String?>(null)
@@ -26,6 +33,15 @@ class AppContainer(context: Context) {
     val preferencesRepository: UserPreferencesRepository by lazy {
         UserPreferencesRepository(context)
     }
+    val accountRepository: AccountRepository by lazy {
+        AccountRepository(database.accountDao(), database.transactionDao())
+    }
+    val categoryRepository: CategoryRepository by lazy {
+        CategoryRepository(database.categoryDao())
+    }
+    val transactionRepository: TransactionRepository by lazy {
+        TransactionRepository(database.transactionDao(), database.accountDao())
+    }
     val errorHandler: AppErrorHandler = AppErrorHandler()
 }
 
@@ -33,8 +49,14 @@ class WizhyApplication : Application() {
     lateinit var container: AppContainer
         private set
 
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        appScope.launch {
+            runCatching { container.categoryRepository.ensureDefaultCategoriesSeeded() }
+                .onFailure { container.errorHandler.reportError("Failed to initialize default categories.") }
+        }
     }
 }

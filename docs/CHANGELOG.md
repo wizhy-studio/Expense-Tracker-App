@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-11-28 (Phase 2: Database, Accounts & Financial Core)
+### Added
+- Implemented Room entities (`accounts`, `categories`, `transactions`, `tags`, `transaction_tags`, `budgets`, `recurring_rules`) with foreign keys, indexes, and `Converters`.
+- Implemented `AccountDao`, `CategoryDao`, `TransactionDao` (with atomic `@Transaction` tag operations), `BudgetDao`, and `RecurringDao`.
+- Implemented `DefaultCategories` seeding 16 system Expense categories and 7 system Income categories on startup.
+- Implemented exact `Long` minor-unit financial core: `MoneyCalculator`, `SupportedCurrencies`, `BalanceCalculator`, and `TransactionValidator`.
+- Implemented `AccountRepository`, `CategoryRepository`, and `TransactionRepository` wired into `AppContainer`.
+- Fixed `Icons.AutoMirrored.Outlined.ReceiptLong` deprecation warnings from Phase 1.
+- Added `Phase2FinancialCoreTest` (8 unit tests) covering zero/negative/overflow amounts, multi-currency formatting, transfers, credit card balances, and validation.
+
 ## [0.1.0] - 2026-11-28 (Phase 1: Project Foundation & Design System)
 ### Added
 - Configured Android Gradle project (`com.wizhy.expensetracker`, `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`, JDK 17, Gradle 8.9 wrapper).

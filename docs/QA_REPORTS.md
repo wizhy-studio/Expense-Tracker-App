@@ -1,5 +1,13 @@
 # QA Reports — Wizhy Expense
 
+## Phase 2 (Database, Accounts & Financial Core)
+- **Date:** 2026-11-28
+- **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`
+- **Results:**
+  - `assembleDebug`: **PASSED** (Room schema `1.json` exported via KSP).
+  - `testDebugUnitTest`: **PASSED** (`Phase1FoundationTest`: 3/3 + `Phase2FinancialCoreTest`: 8/8 = 11/11 unit tests passed).
+  - `lintDebug`: **PASSED** (0 errors).
+
 ## Phase 1 (Project Foundation & Design System)
 - **Date:** 2026-11-28
 - **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`
