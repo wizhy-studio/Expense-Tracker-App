@@ -1,5 +1,13 @@
 # QA Reports — Wizhy Expense
 
+## Phase 1 (Project Foundation & Design System)
+- **Date:** 2026-11-28
+- **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`
+- **Results:**
+  - `assembleDebug`: **PASSED** (APK built cleanly with `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`).
+  - `testDebugUnitTest`: **PASSED** (`Phase1FoundationTest`: 3/3 unit tests passed).
+  - `lintDebug`: **PASSED** (0 errors; HTML report generated).
+
 ## Phase 0 (Discovery & Specification)
 - **Date:** 2026-11-28
 - **Scope:** Environment verification, GitHub repository check, documentation completeness.

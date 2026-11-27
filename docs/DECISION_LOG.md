@@ -8,3 +8,4 @@
 | DEC-004 | 2026-11-28 | 0 | Manual lightweight DI (AppContainer) instead of Hilt unless needed | Avoids KAPT/KSP build-time overhead and keeps architecture transparent and simple; can be revisited if complexity grows. |
 | DEC-005 | 2026-11-28 | 0 | Dark theme as initial default, with Light and System options | Matches Sleek fintech visual direction while respecting user/system preferences. |
 | DEC-006 | 2026-11-28 | 0 | No `INTERNET` permission in V1 | Reinforces 100% offline-first privacy guarantee; zero external network calls. |
+| DEC-007 | 2026-11-28 | 1 | Skip local `backup_*` folder creation per phase; rely on Git commit history | User explicitly requested skipping local backup folders since Git tracks every phase on GitHub. |
