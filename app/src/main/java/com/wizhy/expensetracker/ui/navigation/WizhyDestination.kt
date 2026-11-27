@@ -27,6 +27,11 @@ enum class WizhyDestination(
         const val DETAIL_TRANSACTION_ROUTE = "transaction/detail/{transactionId}"
         const val RECURRING_ROUTE = "recurring"
         const val EXPORT_BACKUP_ROUTE = "export_backup"
+        const val ACCOUNTS_ROUTE = "accounts"
+        const val CATEGORIES_ROUTE = "categories"
+        const val CURRENCY_SETTINGS_ROUTE = "currency_settings"
+        const val APP_LOCK_SETTINGS_ROUTE = "app_lock_settings"
+        const val ABOUT_PRIVACY_ROUTE = "about_privacy"
 
         fun addTransactionRoute(type: TransactionType = TransactionType.EXPENSE): String =
             "transaction/add?type=${type.name}"

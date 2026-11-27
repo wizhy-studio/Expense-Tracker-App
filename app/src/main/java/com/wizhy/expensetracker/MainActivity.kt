@@ -38,7 +38,6 @@ import com.wizhy.expensetracker.data.preferences.UserPreferences
 import com.wizhy.expensetracker.domain.model.TransactionType
 import com.wizhy.expensetracker.ui.components.WizhyErrorBanner
 import com.wizhy.expensetracker.ui.navigation.WizhyDestination
-import com.wizhy.expensetracker.ui.screens.SettingsShellScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionViewModel
 import com.wizhy.expensetracker.ui.screens.applock.AppLockScreen
@@ -47,7 +46,14 @@ import com.wizhy.expensetracker.ui.screens.budget.BudgetViewModel
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardScreen
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardViewModel
 import com.wizhy.expensetracker.ui.screens.export_backup.ExportBackupScreen
+import com.wizhy.expensetracker.ui.screens.onboarding.OnboardingScreen
 import com.wizhy.expensetracker.ui.screens.recurring.RecurringScreen
+import com.wizhy.expensetracker.ui.screens.settings.AboutPrivacyScreen
+import com.wizhy.expensetracker.ui.screens.settings.AccountsScreen
+import com.wizhy.expensetracker.ui.screens.settings.AppLockSettingsScreen
+import com.wizhy.expensetracker.ui.screens.settings.CategoriesScreen
+import com.wizhy.expensetracker.ui.screens.settings.CurrencySettingsScreen
+import com.wizhy.expensetracker.ui.screens.settings.SettingsScreen
 import com.wizhy.expensetracker.ui.screens.statistics.StatisticsScreen
 import com.wizhy.expensetracker.ui.screens.statistics.StatisticsViewModel
 import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailScreen
@@ -74,26 +80,35 @@ class MainActivity : FragmentActivity() {
             var isUnlocked by rememberSaveable { mutableStateOf(false) }
 
             WizhyExpenseTheme(themeMode = prefs.themeMode) {
-                if (prefs.appLockEnabled && !isUnlocked) {
-                    AppLockScreen(
-                        pinHash = prefs.pinHash,
-                        pinSalt = prefs.pinSalt,
-                        biometricEnabled = prefs.biometricEnabled,
-                        onUnlocked = { isUnlocked = true },
-                    )
-                } else {
-                    WizhyAppShell(
-                        container = container,
-                        preferences = prefs,
-                        errorMessage = errorMessage,
-                        onDismissError = container.errorHandler::clearError,
-                        onThemeModeSelected = { mode ->
-                            scope.launch {
-                                runCatching { container.preferencesRepository.setThemeMode(mode) }
-                                    .onFailure { container.errorHandler.reportError("Unable to save theme preference.") }
-                            }
-                        },
-                    )
+                when {
+                    prefs.appLockEnabled && !isUnlocked -> {
+                        AppLockScreen(
+                            pinHash = prefs.pinHash,
+                            pinSalt = prefs.pinSalt,
+                            biometricEnabled = prefs.biometricEnabled,
+                            onUnlocked = { isUnlocked = true },
+                        )
+                    }
+                    !prefs.onboardingCompleted -> {
+                        OnboardingScreen(
+                            container = container,
+                            onCompleted = { isUnlocked = true },
+                        )
+                    }
+                    else -> {
+                        WizhyAppShell(
+                            container = container,
+                            preferences = prefs,
+                            errorMessage = errorMessage,
+                            onDismissError = container.errorHandler::clearError,
+                            onThemeModeSelected = { mode ->
+                                scope.launch {
+                                    runCatching { container.preferencesRepository.setThemeMode(mode) }
+                                        .onFailure { container.errorHandler.reportError("Unable to save theme preference.") }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -282,12 +297,71 @@ private fun WizhyAppShell(
                 }
 
                 composable(WizhyDestination.SETTINGS.route) {
-                    SettingsShellScreen(
-                        currentThemeMode = preferences.themeMode,
-                        currencyCode = preferences.defaultCurrencyCode,
+                    val scope = rememberCoroutineScope()
+                    SettingsScreen(
+                        preferences = preferences,
                         onThemeModeSelected = onThemeModeSelected,
+                        onOpenAccounts = { navController.navigate(WizhyDestination.ACCOUNTS_ROUTE) },
+                        onOpenCategories = { navController.navigate(WizhyDestination.CATEGORIES_ROUTE) },
+                        onOpenCurrency = { navController.navigate(WizhyDestination.CURRENCY_SETTINGS_ROUTE) },
                         onOpenRecurring = { navController.navigate(WizhyDestination.RECURRING_ROUTE) },
                         onOpenExportBackup = { navController.navigate(WizhyDestination.EXPORT_BACKUP_ROUTE) },
+                        onOpenAppLock = { navController.navigate(WizhyDestination.APP_LOCK_SETTINGS_ROUTE) },
+                        onOpenAboutPrivacy = { navController.navigate(WizhyDestination.ABOUT_PRIVACY_ROUTE) },
+                        onDeleteAllData = {
+                            scope.launch {
+                                container.backupRepository.deleteAllUserData()
+                                container.preferencesRepository.clearAllPreferences()
+                            }
+                        },
+                    )
+                }
+
+                composable(WizhyDestination.ACCOUNTS_ROUTE) {
+                    AccountsScreen(
+                        container = container,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(WizhyDestination.CATEGORIES_ROUTE) {
+                    CategoriesScreen(
+                        container = container,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(WizhyDestination.CURRENCY_SETTINGS_ROUTE) {
+                    val scope = rememberCoroutineScope()
+                    CurrencySettingsScreen(
+                        currentCurrencyCode = preferences.defaultCurrencyCode,
+                        onSelectCurrency = { code ->
+                            scope.launch { container.preferencesRepository.setDefaultCurrency(code) }
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(WizhyDestination.APP_LOCK_SETTINGS_ROUTE) {
+                    val scope = rememberCoroutineScope()
+                    AppLockSettingsScreen(
+                        preferences = preferences,
+                        onSetPinLock = { pin, bio ->
+                            scope.launch { container.preferencesRepository.setPinLock(pin, bio) }
+                        },
+                        onToggleBiometric = { enabled ->
+                            scope.launch { container.preferencesRepository.setBiometricEnabled(enabled) }
+                        },
+                        onDisableAppLock = {
+                            scope.launch { container.preferencesRepository.disableAppLock() }
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(WizhyDestination.ABOUT_PRIVACY_ROUTE) {
+                    AboutPrivacyScreen(
+                        onBack = { navController.popBackStack() },
                     )
                 }
 

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.7.0] - 2026-11-28 (Phase 7: Onboarding, Settings & Full Integration)
+### Added
+- Implemented 4-step skippable `OnboardingScreen` (Welcome & privacy summary, Currency selection, Optional Account + Opening Balance, Optional PIN/Biometric App Lock).
+- Implemented full Settings suite: `SettingsScreen`, `AccountsScreen` (with non-destructive archive/unarchive), `CategoriesScreen` (protected system categories + custom category CRUD), `CurrencySettingsScreen`, `AppLockSettingsScreen`, `AboutPrivacyScreen`, and confirmed "Delete All Local Data".
+- Removed obsolete `ShellScreens.kt` and integrated all routes cleanly into `MainActivity` and `WizhyDestination`.
+
 ## [0.6.0] - 2026-11-28 (Phase 6: Advanced Features)
 ### Added
 - Implemented idempotent Recurring Transactions (`RecurringCalculator`, `RecurringRepository`, `RecurringScreen`) with unique `recurringInstanceKey` deduplication and automatic processing on app startup.
