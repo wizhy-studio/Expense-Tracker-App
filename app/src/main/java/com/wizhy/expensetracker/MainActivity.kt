@@ -1,7 +1,6 @@
 package com.wizhy.expensetracker
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +16,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -37,10 +41,13 @@ import com.wizhy.expensetracker.ui.navigation.WizhyDestination
 import com.wizhy.expensetracker.ui.screens.SettingsShellScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionViewModel
+import com.wizhy.expensetracker.ui.screens.applock.AppLockScreen
 import com.wizhy.expensetracker.ui.screens.budget.BudgetScreen
 import com.wizhy.expensetracker.ui.screens.budget.BudgetViewModel
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardScreen
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardViewModel
+import com.wizhy.expensetracker.ui.screens.export_backup.ExportBackupScreen
+import com.wizhy.expensetracker.ui.screens.recurring.RecurringScreen
 import com.wizhy.expensetracker.ui.screens.statistics.StatisticsScreen
 import com.wizhy.expensetracker.ui.screens.statistics.StatisticsViewModel
 import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailScreen
@@ -53,7 +60,7 @@ import com.wizhy.expensetracker.ui.theme.WizhySpacing
 import com.wizhy.expensetracker.ui.theme.WizhyTheme
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as WizhyApplication).container
@@ -64,20 +71,30 @@ class MainActivity : ComponentActivity() {
             val errorMessage by container.errorHandler.errorMessage
                 .collectAsStateWithLifecycle()
             val scope = rememberCoroutineScope()
+            var isUnlocked by rememberSaveable { mutableStateOf(false) }
 
             WizhyExpenseTheme(themeMode = prefs.themeMode) {
-                WizhyAppShell(
-                    container = container,
-                    preferences = prefs,
-                    errorMessage = errorMessage,
-                    onDismissError = container.errorHandler::clearError,
-                    onThemeModeSelected = { mode ->
-                        scope.launch {
-                            runCatching { container.preferencesRepository.setThemeMode(mode) }
-                                .onFailure { container.errorHandler.reportError("Unable to save theme preference.") }
-                        }
-                    },
-                )
+                if (prefs.appLockEnabled && !isUnlocked) {
+                    AppLockScreen(
+                        pinHash = prefs.pinHash,
+                        pinSalt = prefs.pinSalt,
+                        biometricEnabled = prefs.biometricEnabled,
+                        onUnlocked = { isUnlocked = true },
+                    )
+                } else {
+                    WizhyAppShell(
+                        container = container,
+                        preferences = prefs,
+                        errorMessage = errorMessage,
+                        onDismissError = container.errorHandler::clearError,
+                        onThemeModeSelected = { mode ->
+                            scope.launch {
+                                runCatching { container.preferencesRepository.setThemeMode(mode) }
+                                    .onFailure { container.errorHandler.reportError("Unable to save theme preference.") }
+                            }
+                        },
+                    )
+                }
             }
         }
     }
@@ -269,6 +286,22 @@ private fun WizhyAppShell(
                         currentThemeMode = preferences.themeMode,
                         currencyCode = preferences.defaultCurrencyCode,
                         onThemeModeSelected = onThemeModeSelected,
+                        onOpenRecurring = { navController.navigate(WizhyDestination.RECURRING_ROUTE) },
+                        onOpenExportBackup = { navController.navigate(WizhyDestination.EXPORT_BACKUP_ROUTE) },
+                    )
+                }
+
+                composable(WizhyDestination.RECURRING_ROUTE) {
+                    RecurringScreen(
+                        container = container,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(WizhyDestination.EXPORT_BACKUP_ROUTE) {
+                    ExportBackupScreen(
+                        container = container,
+                        onBack = { navController.popBackStack() },
                     )
                 }
 

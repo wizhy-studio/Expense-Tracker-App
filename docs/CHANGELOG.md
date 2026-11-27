@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.0] - 2026-11-28 (Phase 6: Advanced Features)
+### Added
+- Implemented idempotent Recurring Transactions (`RecurringCalculator`, `RecurringRepository`, `RecurringScreen`) with unique `recurringInstanceKey` deduplication and automatic processing on app startup.
+- Implemented CSV and PDF Export (`ExportEngine`) via Android Storage Access Framework with sensitive-data security notice.
+- Implemented versioned JSON Backup & Restore (`BackupEngine`, `BackupDao`, `BackupRepository`, `ExportBackupScreen`) with schema validation, confirmation dialog, and atomic `@Transaction` restore.
+- Implemented Optional App Lock (`PinHasher` using salted `PBKDF2WithHmacSHA256`, `androidx.biometric:biometric:1.1.0`, `AppLockScreen`) gated in `MainActivity` (`FragmentActivity`).
+- Added `Phase6AdvancedFeaturesTest` (4 unit tests) covering recurring idempotency, CSV escaping, backup round-trip/corruption rejection, and salted PIN hashing.
+
 ## [0.5.0] - 2026-11-28 (Phase 5: Statistics & Financial Insights)
 ### Added
 - Implemented `StatisticsCalculator` computing weekly daily spending (Mon–Sun), 6-month income vs. expense trends, category breakdown, average daily expense, month-over-month delta, and local rule-based financial insights (excluding transfers).

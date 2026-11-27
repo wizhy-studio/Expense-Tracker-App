@@ -181,6 +181,8 @@ fun SettingsShellScreen(
     currentThemeMode: ThemeMode,
     currencyCode: String,
     onThemeModeSelected: (ThemeMode) -> Unit,
+    onOpenRecurring: () -> Unit = {},
+    onOpenExportBackup: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = WizhyTheme.colors
@@ -281,6 +283,15 @@ fun SettingsShellScreen(
                 }
             }
         }
+
+        WizhyPrimaryButton(
+            text = "Recurring Transactions",
+            onClick = onOpenRecurring,
+        )
+        WizhyPrimaryButton(
+            text = "Export & Local Backup",
+            onClick = onOpenExportBackup,
+        )
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.wizhy.expensetracker.data.local.dao.AccountDao
+import com.wizhy.expensetracker.data.local.dao.BackupDao
 import com.wizhy.expensetracker.data.local.dao.BudgetDao
 import com.wizhy.expensetracker.data.local.dao.CategoryDao
 import com.wizhy.expensetracker.data.local.dao.RecurringDao
@@ -38,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun transactionDao(): TransactionDao
     abstract fun budgetDao(): BudgetDao
     abstract fun recurringDao(): RecurringDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         private const val DB_NAME = "wizhy_expense.db"
