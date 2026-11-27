@@ -1,0 +1,41 @@
+# Built artifacts & Gradle
+*.apk
+*.aab
+*.ap_
+*.dex
+.gradle/
+build/
+*/build/
+captures/
+output/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+.cxx/
+
+# Signing & Secrets
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+*.pem
+*.p12
+.env
+*.secret
+
+# Backups & Archives (never push to GitHub)
+Archive/
+backup/
+backup_*/
+*.bak
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
