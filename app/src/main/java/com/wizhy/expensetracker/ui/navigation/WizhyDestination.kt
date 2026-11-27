@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.wizhy.expensetracker.domain.model.TransactionType
 
 enum class WizhyDestination(
     val route: String,
@@ -21,6 +22,17 @@ enum class WizhyDestination(
 
     companion object {
         val bottomNavItems: List<WizhyDestination> = entries
-        const val ADD_TRANSACTION_ROUTE = "transaction/add"
+        const val ADD_TRANSACTION_ROUTE = "transaction/add?type={type}"
+        const val EDIT_TRANSACTION_ROUTE = "transaction/edit/{transactionId}"
+        const val DETAIL_TRANSACTION_ROUTE = "transaction/detail/{transactionId}"
+
+        fun addTransactionRoute(type: TransactionType = TransactionType.EXPENSE): String =
+            "transaction/add?type=${type.name}"
+
+        fun editTransactionRoute(transactionId: Long): String =
+            "transaction/edit/$transactionId"
+
+        fun detailTransactionRoute(transactionId: Long): String =
+            "transaction/detail/$transactionId"
     }
 }

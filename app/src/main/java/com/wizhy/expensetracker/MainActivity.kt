@@ -19,22 +19,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.wizhy.expensetracker.data.preferences.UserPreferences
+import com.wizhy.expensetracker.domain.model.TransactionType
 import com.wizhy.expensetracker.ui.components.WizhyErrorBanner
 import com.wizhy.expensetracker.ui.navigation.WizhyDestination
-import com.wizhy.expensetracker.ui.screens.AddTransactionShellScreen
 import com.wizhy.expensetracker.ui.screens.BudgetShellScreen
-import com.wizhy.expensetracker.ui.screens.HomeShellScreen
 import com.wizhy.expensetracker.ui.screens.SettingsShellScreen
 import com.wizhy.expensetracker.ui.screens.StatisticsShellScreen
-import com.wizhy.expensetracker.ui.screens.TransactionsShellScreen
+import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionScreen
+import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionViewModel
+import com.wizhy.expensetracker.ui.screens.dashboard.DashboardScreen
+import com.wizhy.expensetracker.ui.screens.dashboard.DashboardViewModel
+import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailScreen
+import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailViewModel
+import com.wizhy.expensetracker.ui.screens.transactions.TransactionsScreen
+import com.wizhy.expensetracker.ui.screens.transactions.TransactionsViewModel
 import com.wizhy.expensetracker.ui.theme.ThemeMode
 import com.wizhy.expensetracker.ui.theme.WizhyExpenseTheme
 import com.wizhy.expensetracker.ui.theme.WizhySpacing
@@ -55,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
             WizhyExpenseTheme(themeMode = prefs.themeMode) {
                 WizhyAppShell(
+                    container = container,
                     preferences = prefs,
                     errorMessage = errorMessage,
                     onDismissError = container.errorHandler::clearError,
@@ -72,6 +83,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun WizhyAppShell(
+    container: AppContainer,
     preferences: UserPreferences,
     errorMessage: String?,
     onDismissError: () -> Unit,
@@ -80,7 +92,7 @@ private fun WizhyAppShell(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute != WizhyDestination.ADD_TRANSACTION_ROUTE
+    val isPrimaryTab = WizhyDestination.bottomNavItems.any { it.route == currentRoute }
     val showFab = currentRoute == WizhyDestination.HOME.route ||
         currentRoute == WizhyDestination.TRANSACTIONS.route
     val colors = WizhyTheme.colors
@@ -90,9 +102,9 @@ private fun WizhyAppShell(
         floatingActionButton = {
             if (showFab) {
                 FloatingActionButton(
-                    onClick = { navController.navigate(WizhyDestination.ADD_TRANSACTION_ROUTE) },
+                    onClick = { navController.navigate(WizhyDestination.addTransactionRoute()) },
                     containerColor = colors.accentPrimary,
-                    contentColor = androidx.compose.ui.graphics.Color.White,
+                    contentColor = Color.White,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Add,
@@ -102,7 +114,7 @@ private fun WizhyAppShell(
             }
         },
         bottomBar = {
-            if (showBottomBar) {
+            if (isPrimaryTab) {
                 NavigationBar(containerColor = colors.surfaceCard) {
                     WizhyDestination.bottomNavItems.forEach { destination ->
                         val selected = currentRoute == destination.route
@@ -164,26 +176,69 @@ private fun WizhyAppShell(
                 modifier = Modifier.weight(1f),
             ) {
                 composable(WizhyDestination.HOME.route) {
-                    HomeShellScreen(
-                        currencyCode = preferences.defaultCurrencyCode,
-                        onAddTransactionClick = {
-                            navController.navigate(WizhyDestination.ADD_TRANSACTION_ROUTE)
+                    val vm: DashboardViewModel = viewModel(
+                        factory = DashboardViewModel.Factory(
+                            container.accountRepository,
+                            container.categoryRepository,
+                            container.transactionRepository,
+                            container.preferencesRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    DashboardScreen(
+                        uiState = state,
+                        onSelectPeriod = vm::selectPeriod,
+                        onSelectCustomRange = vm::setCustomRange,
+                        onQuickAddTransaction = { type ->
+                            navController.navigate(WizhyDestination.addTransactionRoute(type))
+                        },
+                        onTransactionClick = { txId ->
+                            navController.navigate(WizhyDestination.detailTransactionRoute(txId))
+                        },
+                        onViewAllTransactions = {
+                            navController.navigate(WizhyDestination.TRANSACTIONS.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         },
                     )
                 }
+
                 composable(WizhyDestination.TRANSACTIONS.route) {
-                    TransactionsShellScreen(
+                    val vm: TransactionsViewModel = viewModel(
+                        factory = TransactionsViewModel.Factory(
+                            container.accountRepository,
+                            container.categoryRepository,
+                            container.transactionRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    TransactionsScreen(
+                        uiState = state,
+                        onQueryChange = vm::setQuery,
+                        onTypeSelected = vm::setType,
+                        onAccountSelected = vm::setAccount,
+                        onCategorySelected = vm::setCategory,
+                        onSortSelected = vm::setSortOrder,
+                        onClearFilters = vm::clearFilters,
+                        onTransactionClick = { txId ->
+                            navController.navigate(WizhyDestination.detailTransactionRoute(txId))
+                        },
                         onAddTransactionClick = {
-                            navController.navigate(WizhyDestination.ADD_TRANSACTION_ROUTE)
+                            navController.navigate(WizhyDestination.addTransactionRoute())
                         },
                     )
                 }
+
                 composable(WizhyDestination.STATISTICS.route) {
                     StatisticsShellScreen()
                 }
+
                 composable(WizhyDestination.BUDGET.route) {
                     BudgetShellScreen()
                 }
+
                 composable(WizhyDestination.SETTINGS.route) {
                     SettingsShellScreen(
                         currentThemeMode = preferences.themeMode,
@@ -191,8 +246,100 @@ private fun WizhyAppShell(
                         onThemeModeSelected = onThemeModeSelected,
                     )
                 }
-                composable(WizhyDestination.ADD_TRANSACTION_ROUTE) {
-                    AddTransactionShellScreen(
+
+                composable(
+                    route = WizhyDestination.ADD_TRANSACTION_ROUTE,
+                    arguments = listOf(
+                        navArgument("type") {
+                            type = NavType.StringType
+                            defaultValue = TransactionType.EXPENSE.name
+                        },
+                    ),
+                ) { entry ->
+                    val typeArg = entry.arguments?.getString("type")
+                    val initialType = runCatching { TransactionType.valueOf(typeArg ?: "") }
+                        .getOrDefault(TransactionType.EXPENSE)
+                    val vm: AddEditTransactionViewModel = viewModel(
+                        factory = AddEditTransactionViewModel.Factory(
+                            editingTransactionId = null,
+                            initialType = initialType,
+                            accountRepository = container.accountRepository,
+                            categoryRepository = container.categoryRepository,
+                            transactionRepository = container.transactionRepository,
+                            preferencesRepository = container.preferencesRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    AddEditTransactionScreen(
+                        uiState = state,
+                        onTypeChange = vm::setType,
+                        onAmountChange = vm::setAmount,
+                        onAccountSelect = vm::setAccount,
+                        onDestinationAccountSelect = vm::setDestinationAccount,
+                        onCategorySelect = vm::setCategory,
+                        onDescriptionChange = vm::setDescription,
+                        onNotesChange = vm::setNotes,
+                        onTagsChange = vm::setTags,
+                        onDateChange = vm::setDate,
+                        onCreateQuickAccount = vm::createQuickAccount,
+                        onSave = vm::save,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    route = WizhyDestination.EDIT_TRANSACTION_ROUTE,
+                    arguments = listOf(navArgument("transactionId") { type = NavType.LongType }),
+                ) { entry ->
+                    val txId = entry.arguments?.getLong("transactionId") ?: 0L
+                    val vm: AddEditTransactionViewModel = viewModel(
+                        factory = AddEditTransactionViewModel.Factory(
+                            editingTransactionId = txId,
+                            initialType = TransactionType.EXPENSE,
+                            accountRepository = container.accountRepository,
+                            categoryRepository = container.categoryRepository,
+                            transactionRepository = container.transactionRepository,
+                            preferencesRepository = container.preferencesRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    AddEditTransactionScreen(
+                        uiState = state,
+                        onTypeChange = vm::setType,
+                        onAmountChange = vm::setAmount,
+                        onAccountSelect = vm::setAccount,
+                        onDestinationAccountSelect = vm::setDestinationAccount,
+                        onCategorySelect = vm::setCategory,
+                        onDescriptionChange = vm::setDescription,
+                        onNotesChange = vm::setNotes,
+                        onTagsChange = vm::setTags,
+                        onDateChange = vm::setDate,
+                        onCreateQuickAccount = vm::createQuickAccount,
+                        onSave = vm::save,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    route = WizhyDestination.DETAIL_TRANSACTION_ROUTE,
+                    arguments = listOf(navArgument("transactionId") { type = NavType.LongType }),
+                ) { entry ->
+                    val txId = entry.arguments?.getLong("transactionId") ?: 0L
+                    val vm: TransactionDetailViewModel = viewModel(
+                        factory = TransactionDetailViewModel.Factory(
+                            transactionId = txId,
+                            transactionRepository = container.transactionRepository,
+                            accountRepository = container.accountRepository,
+                            categoryRepository = container.categoryRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    TransactionDetailScreen(
+                        uiState = state,
+                        onEdit = { id ->
+                            navController.navigate(WizhyDestination.editTransactionRoute(id))
+                        },
+                        onDelete = vm::delete,
                         onBack = { navController.popBackStack() },
                     )
                 }

@@ -99,7 +99,7 @@ object MoneyCalculator {
         val major = absMinor / divisor
         val minor = absMinor % divisor
 
-        val locale = if (info.code == "INR") Locale("en", "IN") else Locale.US
+        val locale = if (info.code == "INR") Locale.forLanguageTag("en-IN") else Locale.US
         val intFormatter = NumberFormat.getIntegerInstance(locale)
         val majorFormatted = intFormatter.format(major)
 

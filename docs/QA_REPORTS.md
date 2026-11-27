@@ -1,5 +1,13 @@
 # QA Reports — Wizhy Expense
 
+## Phase 3 (Transaction Experience & Dashboard)
+- **Date:** 2026-11-28
+- **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`
+- **Results:**
+  - `assembleDebug`: **PASSED** (0 warnings, 0 errors).
+  - `testDebugUnitTest`: **PASSED** (13/13 unit tests passed across Phase 1, 2, and 3 test suites).
+  - `lintDebug`: **PASSED** (0 errors).
+
 ## Phase 2 (Database, Accounts & Financial Core)
 - **Date:** 2026-11-28
 - **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`

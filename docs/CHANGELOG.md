@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-11-28 (Phase 3: Transaction Experience & Dashboard)
+### Added
+- Implemented `DashboardCalculator` (Week/Month/Year/Custom date ranges, income/expense/category breakdown reconciliation, transfer exclusion).
+- Implemented `TransactionQueryEngine` (search across description/notes/category/account/tags, type/account/category/date filters, sorting, and Today/Yesterday/date grouping).
+- Implemented `DashboardScreen`, `TransactionsScreen`, `AddEditTransactionScreen` (with DatePicker and quick account creation), `TransactionDetailScreen` (with edit & confirmed delete), and their ViewModels.
+- Wired all Phase 3 routes into `MainActivity` and `WizhyDestination`.
+- Added `Phase3DashboardAndQueryTest` (2 unit tests) verifying reconciliation and query/grouping logic.
+- Fixed `Locale.forLanguageTag("en-IN")` deprecation in `Money.kt`.
+
 ## [0.2.0] - 2026-11-28 (Phase 2: Database, Accounts & Financial Core)
 ### Added
 - Implemented Room entities (`accounts`, `categories`, `transactions`, `tags`, `transaction_tags`, `budgets`, `recurring_rules`) with foreign keys, indexes, and `Converters`.
