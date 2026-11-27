@@ -1,6 +1,6 @@
 # Phase Status — Wizhy Expense
 
-**Overall Progress:** Phase 3 out of 10 completed
+**Overall Progress:** Phase 4 out of 10 completed
 
 | Phase | Title | Status | Completion Date | Notes |
 |---|---|---|---|---|
@@ -8,7 +8,8 @@
 | Phase 1 | Project Foundation and Design System | **Completed** | 2026-11-28 | Gradle, `WizhyTheme`, DataStore, Room skeleton, 5-tab nav shell, unit tests & lint passed |
 | Phase 2 | Database, Accounts and Financial Core | **Completed** | 2026-11-28 | Room entities/DAOs, Repositories, `MoneyCalculator`, `BalanceCalculator`, `TransactionValidator`, 11 unit tests passed |
 | Phase 3 | Transaction Experience and Dashboard | **Completed** | 2026-11-28 | Live Dashboard, Transactions (search/filter/sort/date-grouping), Add/Edit & Detail screens, 13 unit tests passed |
-| Phase 4 | Budget Management | Pending | — | Waiting for `PROCEED` |
+| Phase 4 | Budget Management | **Completed** | 2026-11-28 | Overall/Category/Weekly/Custom budgets, thresholds, over-budget alerts, history, Dashboard integration, 16 unit tests passed |
+| Phase 5 | Statistics and Financial Insights | Pending | — | Waiting for `PROCEED` |
 | Phase 3 | Transaction Experience and Dashboard | Pending | — | — |
 | Phase 4 | Budget Management | Pending | — | — |
 | Phase 5 | Statistics and Financial Insights | Pending | — | — |

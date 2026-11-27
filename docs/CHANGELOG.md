@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0] - 2026-11-28 (Phase 4: Budget Management)
+### Added
+- Implemented `BudgetCalculator` supporting Overall, Category-wise, Weekly, Monthly, and Custom-period budgets, configurable alert thresholds (50/75/90/100%), over-budget detection, and strict exclusion of income and transfers.
+- Implemented `BudgetRepository` wired into `AppContainer`.
+- Implemented `BudgetViewModel` and `BudgetScreen` with budget creation dialog (including Custom `DateRangePicker`), progress bars, remaining/over-budget status, and previous-period budget history.
+- Integrated active budget progress cards onto `DashboardScreen`.
+- Added `Phase4BudgetTest` (3 unit tests) covering monthly overall, weekly category boundary, and custom-period budgets.
+
 ## [0.3.0] - 2026-11-28 (Phase 3: Transaction Experience & Dashboard)
 ### Added
 - Implemented `DashboardCalculator` (Week/Month/Year/Custom date ranges, income/expense/category breakdown reconciliation, transfer exclusion).

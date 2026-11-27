@@ -5,6 +5,7 @@ import android.content.Context
 import com.wizhy.expensetracker.data.local.db.AppDatabase
 import com.wizhy.expensetracker.data.preferences.UserPreferencesRepository
 import com.wizhy.expensetracker.data.repository.AccountRepository
+import com.wizhy.expensetracker.data.repository.BudgetRepository
 import com.wizhy.expensetracker.data.repository.CategoryRepository
 import com.wizhy.expensetracker.data.repository.TransactionRepository
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,9 @@ class AppContainer(context: Context) {
     }
     val transactionRepository: TransactionRepository by lazy {
         TransactionRepository(database.transactionDao(), database.accountDao())
+    }
+    val budgetRepository: BudgetRepository by lazy {
+        BudgetRepository(database.budgetDao())
     }
     val errorHandler: AppErrorHandler = AppErrorHandler()
 }

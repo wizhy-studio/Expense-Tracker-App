@@ -4,13 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.wizhy.expensetracker.data.local.entity.AccountEntity
+import com.wizhy.expensetracker.data.local.entity.BudgetEntity
 import com.wizhy.expensetracker.data.local.entity.CategoryEntity
 import com.wizhy.expensetracker.data.local.entity.TransactionEntity
 import com.wizhy.expensetracker.data.preferences.UserPreferencesRepository
 import com.wizhy.expensetracker.data.repository.AccountRepository
 import com.wizhy.expensetracker.data.repository.AccountWithBalance
+import com.wizhy.expensetracker.data.repository.BudgetRepository
 import com.wizhy.expensetracker.data.repository.CategoryRepository
 import com.wizhy.expensetracker.data.repository.TransactionRepository
+import com.wizhy.expensetracker.domain.calculator.BudgetCalculator
+import com.wizhy.expensetracker.domain.calculator.BudgetProgress
 import com.wizhy.expensetracker.domain.calculator.CategorySpendingSummary
 import com.wizhy.expensetracker.domain.calculator.DashboardCalculator
 import com.wizhy.expensetracker.domain.calculator.DashboardPeriod
@@ -33,6 +37,7 @@ data class DashboardUiState(
     val accountsById: Map<Long, AccountEntity> = emptyMap(),
     val categoriesById: Map<Long, CategoryEntity> = emptyMap(),
     val categoryBreakdown: List<CategorySpendingSummary> = emptyList(),
+    val budgetSummaries: List<BudgetProgress> = emptyList(),
     val recentTransactions: List<TransactionEntity> = emptyList(),
     val hasAnyTransactions: Boolean = false,
 )
@@ -41,6 +46,7 @@ class DashboardViewModel(
     accountRepository: AccountRepository,
     categoryRepository: CategoryRepository,
     transactionRepository: TransactionRepository,
+    budgetRepository: BudgetRepository,
     preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
 
@@ -58,6 +64,7 @@ class DashboardViewModel(
         accountRepository.observeNetBalancesByCurrency(),
         categoryRepository.observeAll(),
         transactionRepository.observeAll(),
+        budgetRepository.observeActive(),
         periodConfig,
     ) { values ->
         @Suppress("UNCHECKED_CAST")
@@ -71,7 +78,9 @@ class DashboardViewModel(
         @Suppress("UNCHECKED_CAST")
         val transactions = values[4] as List<TransactionEntity>
         @Suppress("UNCHECKED_CAST")
-        val periodTriple = values[5] as Triple<DashboardPeriod, LocalDate, LocalDate>
+        val budgets = values[5] as List<BudgetEntity>
+        @Suppress("UNCHECKED_CAST")
+        val periodTriple = values[6] as Triple<DashboardPeriod, LocalDate, LocalDate>
         val (period, start, end) = periodTriple
 
         val categoriesMap = categories.associateBy { it.id }
@@ -87,6 +96,13 @@ class DashboardViewModel(
             range = range,
             primaryCurrencyCode = prefs.defaultCurrencyCode,
         )
+        val budgetProgress = budgets.take(3).map { b ->
+            BudgetCalculator.evaluateProgress(
+                budget = b,
+                transactions = transactions,
+                categoriesById = categoriesMap,
+            )
+        }
 
         DashboardUiState(
             primaryCurrencyCode = prefs.defaultCurrencyCode,
@@ -100,6 +116,7 @@ class DashboardViewModel(
             accountsById = accountsMap,
             categoriesById = categoriesMap,
             categoryBreakdown = summary.categoryBreakdown,
+            budgetSummaries = budgetProgress,
             recentTransactions = summary.filteredTransactions.take(5),
             hasAnyTransactions = transactions.isNotEmpty(),
         )
@@ -123,6 +140,7 @@ class DashboardViewModel(
         private val accountRepository: AccountRepository,
         private val categoryRepository: CategoryRepository,
         private val transactionRepository: TransactionRepository,
+        private val budgetRepository: BudgetRepository,
         private val preferencesRepository: UserPreferencesRepository,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
@@ -131,6 +149,7 @@ class DashboardViewModel(
                 accountRepository,
                 categoryRepository,
                 transactionRepository,
+                budgetRepository,
                 preferencesRepository,
             ) as T
         }

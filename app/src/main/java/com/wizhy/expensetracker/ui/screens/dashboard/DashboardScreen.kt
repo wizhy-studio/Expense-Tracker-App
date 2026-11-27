@@ -55,6 +55,7 @@ import com.wizhy.expensetracker.ui.components.WizhyCard
 import com.wizhy.expensetracker.ui.components.WizhyEmptyState
 import com.wizhy.expensetracker.ui.components.WizhyHeroCard
 import com.wizhy.expensetracker.ui.components.WizhySectionHeader
+import com.wizhy.expensetracker.ui.screens.budget.BudgetProgressCard
 import com.wizhy.expensetracker.ui.theme.WizhySpacing
 import com.wizhy.expensetracker.ui.theme.WizhyTheme
 import java.time.Instant
@@ -329,6 +330,20 @@ fun DashboardScreen(
                         }
                     }
                 }
+            }
+        }
+
+        // Budget Progress Summary
+        if (uiState.budgetSummaries.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Budget Progress",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                )
+            }
+            items(uiState.budgetSummaries, key = { "dash_budget_${it.budget.id}" }) { progress ->
+                BudgetProgressCard(progress = progress)
             }
         }
 

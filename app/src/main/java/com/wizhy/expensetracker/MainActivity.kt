@@ -34,11 +34,12 @@ import com.wizhy.expensetracker.data.preferences.UserPreferences
 import com.wizhy.expensetracker.domain.model.TransactionType
 import com.wizhy.expensetracker.ui.components.WizhyErrorBanner
 import com.wizhy.expensetracker.ui.navigation.WizhyDestination
-import com.wizhy.expensetracker.ui.screens.BudgetShellScreen
 import com.wizhy.expensetracker.ui.screens.SettingsShellScreen
 import com.wizhy.expensetracker.ui.screens.StatisticsShellScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionViewModel
+import com.wizhy.expensetracker.ui.screens.budget.BudgetScreen
+import com.wizhy.expensetracker.ui.screens.budget.BudgetViewModel
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardScreen
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardViewModel
 import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailScreen
@@ -181,6 +182,7 @@ private fun WizhyAppShell(
                             container.accountRepository,
                             container.categoryRepository,
                             container.transactionRepository,
+                            container.budgetRepository,
                             container.preferencesRepository,
                         ),
                     )
@@ -236,7 +238,21 @@ private fun WizhyAppShell(
                 }
 
                 composable(WizhyDestination.BUDGET.route) {
-                    BudgetShellScreen()
+                    val vm: BudgetViewModel = viewModel(
+                        factory = BudgetViewModel.Factory(
+                            container.budgetRepository,
+                            container.categoryRepository,
+                            container.transactionRepository,
+                            container.preferencesRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    BudgetScreen(
+                        uiState = state,
+                        onCreateBudget = vm::createBudget,
+                        onDeleteBudget = vm::deleteBudget,
+                        onDismissError = vm::clearError,
+                    )
                 }
 
                 composable(WizhyDestination.SETTINGS.route) {
