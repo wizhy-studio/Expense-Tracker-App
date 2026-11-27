@@ -21,6 +21,21 @@
 ./gradlew bundleRelease
 ```
 
-## 3. Backup Convention
+## 3. Release Signing Setup (Never Commit Secrets)
+To sign `app-release.aab` locally for Google Play upload:
+1. Generate a private upload keystore outside the repository:
+   ```bash
+   keytool -genkey -v -keystore C:\secure\wizhy-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias wizhy_upload
+   ```
+2. Create a gitignored `keystore.properties` in the project root:
+   ```properties
+   storeFile=C:\\secure\\wizhy-upload.jks
+   storePassword=YOUR_STORE_PASSWORD
+   keyAlias=wizhy_upload
+   keyPassword=YOUR_KEY_PASSWORD
+   ```
+3. Run `.\gradlew.bat bundleRelease` to output the signed `app/build/outputs/bundle/release/app-release.aab`.
+
+## 4. Backup Convention
 Before modifying existing code in any phase, create a local backup directory (excluded from Git via `.gitignore`):
 `backup_DD_Month_YYYY_HH-MM_b4_short_reason`

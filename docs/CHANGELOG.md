@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.0] - 2026-11-28 (Phase 9: Google Play Production Preparation)
+### Added & Updated
+- Set `versionName = "1.0.0"` (`versionCode = 1`, `targetSdk = 36`) and configured optional `keystore.properties` release signing in `app/build.gradle.kts`.
+- Added `<monochrome>` layer to adaptive launcher icons (`ic_launcher.xml`, `ic_launcher_round.xml`).
+- Created `docs/PRIVACY_POLICY.md` and `docs/PLAY_STORE_LISTING.md` (ASO short/full descriptions, Data Safety, Ads, Target Audience, Content Rating, and asset specs).
+- Updated `docs/BUILD_AND_SETUP.md` and `docs/PLAY_STORE_RELEASE_CHECKLIST.md`.
+- Verified `bundleRelease` (`app-release.aab`), `testDebugUnitTest` (27/27), and `lintDebug`.
+
 ## [0.8.0] - 2026-11-28 (Phase 8: Comprehensive Quality Assurance)
 ### Added & Verified
 - Added `Phase8ComprehensiveQaTest` (5 edge-case tests: edit/delete balance recalculation, tag search, exact 50%/100% budget thresholds, month-end/end-date recurring progression, and large-amount bounds).
