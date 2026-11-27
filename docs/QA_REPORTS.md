@@ -1,5 +1,13 @@
 # QA Reports — Wizhy Expense
 
+## Phase 5 (Statistics & Financial Insights)
+- **Date:** 2026-11-28
+- **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`
+- **Results:**
+  - `assembleDebug`: **PASSED** (0 warnings, 0 errors).
+  - `testDebugUnitTest`: **PASSED** (18/18 unit tests passed across Phase 1–5 test suites).
+  - `lintDebug`: **PASSED** (0 errors).
+
 ## Phase 4 (Budget Management)
 - **Date:** 2026-11-28
 - **Commands Executed:** `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --no-daemon`

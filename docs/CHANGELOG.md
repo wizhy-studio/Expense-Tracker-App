@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.5.0] - 2026-11-28 (Phase 5: Statistics & Financial Insights)
+### Added
+- Implemented `StatisticsCalculator` computing weekly daily spending (Mon–Sun), 6-month income vs. expense trends, category breakdown, average daily expense, month-over-month delta, and local rule-based financial insights (excluding transfers).
+- Implemented `StatisticsViewModel` and `StatisticsScreen` with custom Jetpack Compose `Canvas` bar charts, key metric cards, category progress bars, insight cards, and empty state.
+- Wired `StatisticsScreen` into `MainActivity`.
+- Added `Phase5StatisticsTest` (2 unit tests) verifying chart data points, averages, category ranking, and insights.
+
 ## [0.4.0] - 2026-11-28 (Phase 4: Budget Management)
 ### Added
 - Implemented `BudgetCalculator` supporting Overall, Category-wise, Weekly, Monthly, and Custom-period budgets, configurable alert thresholds (50/75/90/100%), over-budget detection, and strict exclusion of income and transfers.

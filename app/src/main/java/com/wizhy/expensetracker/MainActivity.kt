@@ -35,13 +35,14 @@ import com.wizhy.expensetracker.domain.model.TransactionType
 import com.wizhy.expensetracker.ui.components.WizhyErrorBanner
 import com.wizhy.expensetracker.ui.navigation.WizhyDestination
 import com.wizhy.expensetracker.ui.screens.SettingsShellScreen
-import com.wizhy.expensetracker.ui.screens.StatisticsShellScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionScreen
 import com.wizhy.expensetracker.ui.screens.add_edit.AddEditTransactionViewModel
 import com.wizhy.expensetracker.ui.screens.budget.BudgetScreen
 import com.wizhy.expensetracker.ui.screens.budget.BudgetViewModel
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardScreen
 import com.wizhy.expensetracker.ui.screens.dashboard.DashboardViewModel
+import com.wizhy.expensetracker.ui.screens.statistics.StatisticsScreen
+import com.wizhy.expensetracker.ui.screens.statistics.StatisticsViewModel
 import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailScreen
 import com.wizhy.expensetracker.ui.screens.transactions.TransactionDetailViewModel
 import com.wizhy.expensetracker.ui.screens.transactions.TransactionsScreen
@@ -234,7 +235,15 @@ private fun WizhyAppShell(
                 }
 
                 composable(WizhyDestination.STATISTICS.route) {
-                    StatisticsShellScreen()
+                    val vm: StatisticsViewModel = viewModel(
+                        factory = StatisticsViewModel.Factory(
+                            container.transactionRepository,
+                            container.categoryRepository,
+                            container.preferencesRepository,
+                        ),
+                    )
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    StatisticsScreen(uiState = state)
                 }
 
                 composable(WizhyDestination.BUDGET.route) {
